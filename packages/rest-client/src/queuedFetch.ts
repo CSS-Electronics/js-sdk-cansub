@@ -4,8 +4,10 @@
  * The CANsub device has limited socket slots and expensive TLS handshakes.
  * This wrapper ensures at most one HTTP request is in flight at any time,
  * enabling HTTP keep-alive connection reuse.
+ *
+ * @param fetchImpl - The fetch to queue (default: the global fetch)
  */
-export function createQueuedFetch(): typeof fetch {
+export function createQueuedFetch(fetchImpl: typeof fetch = fetch): typeof fetch {
   interface QueueItem {
     execute: () => Promise<Response>;
     resolve: (value: Response) => void;
@@ -31,7 +33,7 @@ export function createQueuedFetch(): typeof fetch {
 
   return (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
     return new Promise<Response>((resolve, reject) => {
-      queue.push({ execute: () => fetch(input, init), resolve, reject });
+      queue.push({ execute: () => fetchImpl(input, init), resolve, reject });
       processNext();
     });
   };

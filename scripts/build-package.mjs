@@ -17,8 +17,12 @@ import { init, parse } from 'es-module-lexer';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REPO_URL = 'https://github.com/CSS-Electronics/js-sdk-cansub';
 const CONFIG = path.join(ROOT, 'scripts/release-config.json');
-// Every package carries its own LICENSE. Internally each copy must match the canonical text.
-const CANONICAL_LICENSE = path.join(ROOT, 'licenses/cansub-sdk-license.txt');
+// Every package carries its own LICENSE: MIT for public-source packages, the SDK licence for the
+// rest. Internally each copy must match its canonical text.
+const LICENSES = {
+  mit: { file: path.join(ROOT, 'licenses/mit-license.txt'), field: 'MIT' },
+  sdk: { file: path.join(ROOT, 'licenses/cansub-sdk-license.txt'), field: 'SEE LICENSE IN LICENSE' },
+};
 
 const config = existsSync(CONFIG) ? JSON.parse(readFileSync(CONFIG, 'utf8')) : null;
 const args = process.argv.slice(2);
@@ -36,10 +40,13 @@ async function buildPackage(dir) {
   const folder = path.basename(dir);
   const dist = path.join(dir, 'dist');
   console.log(`[build] ${pkg.name}@${pkg.version}`);
+  // Outside this monorepo (the public repo) there is no config and every package is public-source.
+  const isPublicSource = config ? config.publicSource.includes(folder) : true;
+  const expected = isPublicSource ? LICENSES.mit : LICENSES.sdk;
   const license = path.join(dir, 'LICENSE');
   if (!existsSync(license)) throw new Error(`${pkg.name}: no LICENSE file in ${dir}`);
-  if (existsSync(CANONICAL_LICENSE) && text(license) !== text(CANONICAL_LICENSE)) {
-    throw new Error(`${pkg.name}: LICENSE differs from licenses/cansub-sdk-license.txt (copy it over)`);
+  if (existsSync(expected.file) && text(license) !== text(expected.file)) {
+    throw new Error(`${pkg.name}: LICENSE differs from ${path.relative(ROOT, expected.file)} (copy it over)`);
   }
 
   rmSync(dist, { recursive: true, force: true });
@@ -107,13 +114,12 @@ async function buildPackage(dir) {
   }
 
   // 4. The manifest npm users see.
-  const isPublicSource = config ? config.publicSource.includes(folder) : true;
   const manifest = {
     name: pkg.name,
     version: pkg.version,
     description: pkg.description,
     keywords: pkg.keywords,
-    license: 'SEE LICENSE IN LICENSE',
+    license: expected.field,
     author: 'CSS Electronics ApS',
     homepage: `${REPO_URL}#readme`,
     ...(isPublicSource && {

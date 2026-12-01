@@ -255,6 +255,20 @@ export class Buffer {
         this.length = view.byteLength;
     }
 
+    /** Append bytes after the current content, growing the buffer as needed. */
+    append(view: Uint8Array): void {
+        const needed = this.length + view.byteLength;
+        if (needed > this.buffer.byteLength) {
+            const maxByteLength = (this.buffer as any).maxByteLength || (1024 * 100);
+            if (needed > maxByteLength) {
+                throw new RangeError(`Buffer overflow: cannot grow beyond ${maxByteLength} bytes (needed: ${needed})`);
+            }
+            this.buffer.resize(Math.min(Math.max(needed, this.buffer.byteLength * 2), maxByteLength));
+        }
+        this.view.set(view, this.length);
+        this.length = needed;
+    }
+
     static fromHex(hex: string): Buffer {
         let result = new Buffer();
 

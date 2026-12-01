@@ -9,11 +9,13 @@ import { createQueuedFetch } from './queuedFetch';
  * in flight at any time.
  *
  * @param basePath - Base URL for API requests (default: '' for relative paths)
+ * @param options.fetch - fetch to send requests with (default: the global fetch), e.g. one
+ *   that trusts the CANsub root certificate in Node
  */
-export function createApiClient(basePath: string = ''): DefaultApi {
+export function createApiClient(basePath: string = '', options: { fetch?: typeof fetch } = {}): DefaultApi {
   const config = new Configuration({
     basePath,
-    fetchApi: createQueuedFetch(),
+    fetchApi: createQueuedFetch(options.fetch),
   });
   return new DefaultApi(config);
 }

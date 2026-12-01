@@ -25,6 +25,15 @@ Look here before writing code: Most CANsub app plumbing exists already. Each row
 | Read or set the device time, check PTP | `DefaultApi.apiTimeGet`, `DefaultApi.apiTimePut`, `DefaultApi.apiTimePtpGet` | `@csselectronics/rest-client` |
 | Show a readable message for a failed REST call | `formatApiError` | `@csselectronics/can-types` |
 
+## Node.js apps (no browser)
+
+| I want to… | Use | From |
+|---|---|---|
+| Open a channel from Node.js (server, CLI, Electron, VS Code extension): TLS, setup and RX/TX in one call | `openChannel` | `@csselectronics/node-client` |
+| Send frames, read the channel status and close it | `CansubChannel.send`, `CansubChannel.status`, `CansubChannel.close` | `@csselectronics/node-client` |
+| Call the REST API from Node.js, trusting the CANsub certificate | `createDeviceApi` | `@csselectronics/node-client` |
+| Tell why a connection failed (channel in use, certificate, API version) | `CansubError` | `@csselectronics/node-client` |
+
 ## Receive frames
 
 | I want to… | Use | From |

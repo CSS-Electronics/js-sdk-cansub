@@ -110,6 +110,7 @@ Install a package from npm, e.g. `npm install @csselectronics/websocket-client`.
 | `rest-client` | Device configuration via the REST API, bit-rate lookup | Yes |
 | `can-types` | Shared types, J1939/PGN helpers, formatters, `RenderSignals` | Yes |
 | `can-plot` | Live time-series chart primitives | Yes |
+| `node-client` | Apps that run in Node.js instead of a browser (servers, CLI tools, Electron, VS Code extensions): `openChannel` | Yes |
 | `can-tp` | Transport protocols (ISO-TP, J1939 TP, NMEA 2000 Fast Packet) | npm only |
 | `can-pipeline` | Frame storage, filters, statistics, time control | npm only |
 | `can-decode` | Real-time DBC decoding | npm only |
@@ -168,7 +169,9 @@ dist/                 # Build output: one <name>.html per example
 
 ## Licence
 
-Use, modify and share the SDK, but only with CSS Electronics hardware. See [LICENSE](LICENSE) for the full terms (not an OSI open-source licence).
+The examples and the packages whose source is in this repo (`websocket-client`, `rest-client`, `can-types`, `can-plot`, `node-client`) are MIT: see [LICENSE](LICENSE).
+
+The npm-only packages (`can-tp`, `can-pipeline`, `can-decode`) have their own licence: use them only with CSS Electronics hardware, and do not decompile or de-minify them. The terms ship with each package as `node_modules/@csselectronics/<name>/LICENSE`.
 
 ## Troubleshooting
 

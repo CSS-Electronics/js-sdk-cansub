@@ -1,6 +1,6 @@
 {
   "name": "@csselectronics/websocket-client",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "WebSocket client for CSS Electronics CANsub CAN/CAN FD interfaces: streams CAN frames from the device via a Web Worker.",
   "keywords": [
     "cansub",
@@ -34,5 +34,5 @@
   "devDependencies": {
     "typescript": "^5.8.3"
   },
-  "license": "SEE LICENSE IN LICENSE"
+  "license": "MIT"
 }

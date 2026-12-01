@@ -42,7 +42,7 @@ The files are large: Search them (each page starts with its title in brackets, e
 
 - **What exists:** [`CAPABILITIES.md`](CAPABILITIES.md), task by task. Start here.
 - **Building blocks:** `shared/ui/` (`index.ts` lists the exports). Each file starts with a short description.
-- **API reference:** The doc comments. For the packages with source here (`websocket-client`, `rest-client`, `can-types`, `can-plot`), read `packages/<name>/src/`. The npm-only packages ship `.d.ts` files: `node_modules/@csselectronics/<name>/index.d.ts` and its subfolders. Read these before guessing an API.
+- **API reference:** The doc comments. For the packages with source here (`websocket-client`, `rest-client`, `can-types`, `can-plot`, `node-client`), read `packages/<name>/src/`. The npm-only packages ship `.d.ts` files: `node_modules/@csselectronics/<name>/index.d.ts` and its subfolders. Read these before guessing an API.
 - **Package overviews:** `README.md` in each package (`node_modules/@csselectronics/<name>/README.md`).
 - **Working code:** `examples/<name>/main.ts`. `raw-frame-viewer` and `device-config` show the packages used directly, without `shared/ui`. `csv-files` exports and imports CSV files.
 - **Implementation details:** `packages/<name>/src/` for the public packages. The npm-only packages (`can-tp`, `can-pipeline`, `can-decode`) ship minified, so rely on their types and READMEs.
@@ -70,4 +70,4 @@ The files are large: Search them (each page starts with its title in brackets, e
 
 ## Licence
 
-The SDK may only be used with CSS Electronics hardware (see `LICENSE`). Code built from it must keep that restriction. Do not decompile or de-minify the npm-only packages.
+The examples and the public-source packages in `packages/` are MIT (see `LICENSE`). The npm-only packages (`can-tp`, `can-pipeline`, `can-decode`) may only be used with CSS Electronics hardware, and code that uses them keeps that restriction. Do not decompile or de-minify them.

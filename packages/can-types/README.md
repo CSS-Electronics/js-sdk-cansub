@@ -23,4 +23,4 @@ npm install @csselectronics/can-types
 
 ## Licence
 
-For use with CSS Electronics hardware only. See `LICENSE`.
+MIT. See `LICENSE`.

@@ -8,7 +8,7 @@
 import type { WorkerRequest, WorkerResponse } from "../types/WorkerTypes";
 import type { CanBusName } from "../types/CanBusTypes";
 import { Buffer } from "../protocol/Buffer";
-import { cansub_decode_into, cansub_encode_frame, FrameBatchWriter } from "../protocol/CANSubProtocol";
+import { cansub_decode_stream, cansub_encode_frame, FrameBatchWriter } from "../protocol/CANSubProtocol";
 import type { TxFrame } from "../protocol/CANSubProtocol";
 import { TxScheduler } from "./TxScheduler";
 /** Device base URL. Defaults to worker origin; overridden via 'init' message. */
@@ -28,13 +28,12 @@ const CHANNEL_MAP: Record<CanBusName, number> = {
 /** Per-bus WebSocket connection state */
 interface BusConnection {
   ws: WebSocket;
+  /** Receive buffer holding a partial HDLC frame between messages */
+  rxBuf: Buffer;
 }
 
 /** Active bus connections */
 const connections = new Map<CanBusName, BusConnection>();
-
-/** Reusable input buffer - safe because worker is single-threaded */
-const _inputBuf = new Buffer();
 
 // ============================================================================
 // postMessage batching - accumulate decoded frames, flush on timer
@@ -79,17 +78,13 @@ function handleBinaryData(bus: CanBusName, data: ArrayBuffer): void {
   const conn = connections.get(bus);
   if (!conn) return;
 
-  // Reuse module-level buffer (safe: worker is single-threaded)
-  _inputBuf.loadFrom(new Uint8Array(data));
-  const buffer = _inputBuf;
-
-  // Decode all CAN messages in this HDLC frame directly into the batch writer
   const channel = CHANNEL_MAP[bus];
   let decoded: number;
   try {
-    decoded = cansub_decode_into(buffer, channel, _batchWriter);
+    decoded = cansub_decode_stream(conn.rxBuf, new Uint8Array(data), channel, _batchWriter);
   } catch (error) {
     console.error(`[Worker] ${bus} decode error:`, error);
+    conn.rxBuf.reset();
     return;
   }
 
@@ -111,6 +106,7 @@ function connectBus(bus: CanBusName): void {
 
   const conn: BusConnection = {
     ws: ws,
+    rxBuf: new Buffer(),
   };
 
   connections.set(bus, conn);

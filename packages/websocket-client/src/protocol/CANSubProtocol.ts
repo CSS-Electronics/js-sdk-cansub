@@ -1,7 +1,7 @@
 /**
  * CANsub binary protocol decoder (HDLC with bytestuffing and CRC32)
  *
- * Decode path: cansub_decode_into() + FrameBatchWriter
+ * Decode path: cansub_decode_stream() (per-channel buffer) → cansub_decode_into() + FrameBatchWriter
  *   Decodes HDLC wire data and writes frames into a flat ArrayBuffer
  *   for zero-copy transfer from worker to main thread.
  *
@@ -22,7 +22,7 @@ const _scratchBuf = new Buffer();
 
 const HDLC_BOUNDARY_BYTE = 0x7E;
 const HDLC_ESCAPE_BYTE = 0x7D;
-const MSG_ENCODE_HEADER_MIN_SIZE = 9;
+const MSG_ENCODE_HEADER_MIN_SIZE = 7; // error frame; data frames check their own header size
 
 /* The encoded timestamp is offset by date 2025/01/01 00:00:00 UTC. */
 const MSG_ENCODE_TIME_MIN = 1735689600;
@@ -259,8 +259,8 @@ export function cansub_decode_into(buffer: Buffer, channel: number, writer: Fram
     _scratchBuf.loadFrom(view.subarray(0, index_output));
     let b = _scratchBuf;
 
-    /* Trim input */
-    buffer.trimStart(frameEnd);
+    /* Consume the frame including both flags; each frame carries its own (spec TV-12) */
+    buffer.trimStart(frameEnd + 1);
 
     /* Extract and check CRC */
     const expectedCRC = b.readU32(-4, true)! >>> 0;
@@ -272,6 +272,7 @@ export function cansub_decode_into(buffer: Buffer, channel: number, writer: Fram
         );
         return 0;
     }
+    b.trimEnd(4);
 
     /* Decode all messages and write directly into the batch writer */
     const busIndex = channel - 1; // channel 1-4 → index 0-3
@@ -280,6 +281,45 @@ export function cansub_decode_into(buffer: Buffer, channel: number, writer: Fram
         decoded++;
     }
 
+    return decoded;
+}
+
+/** A pending partial frame beyond this size cannot be valid and is dropped. */
+const MAX_PENDING_BYTES = 64 * 1024;
+
+/**
+ * Decode one WebSocket message, keeping an incomplete HDLC frame in `buffer` for the next one.
+ * A frame may span several messages and a message may hold several frames, so keep one buffer
+ * per channel for the lifetime of its WebSocket.
+ *
+ * @param buffer - Persistent receive buffer of this channel
+ * @param chunk - The WebSocket message payload
+ * @param channel - Channel number (1-4) of the WebSocket connection
+ * @param writer - Batch writer to accumulate decoded frames
+ * @returns Number of frames decoded from this message
+ */
+export function cansub_decode_stream(buffer: Buffer, chunk: Uint8Array, channel: number, writer: FrameBatchWriter): number {
+    if (buffer.getLength() === 0 || buffer.getLength() + chunk.byteLength > MAX_PENDING_BYTES) {
+        buffer.loadFrom(chunk);
+    } else {
+        buffer.append(chunk);
+    }
+
+    let decoded = 0;
+    while (buffer.getLength() > 0) {
+        const before = buffer.getLength();
+        try {
+            decoded += cansub_decode_into(buffer, channel, writer);
+        } catch (error) {
+            console.warn("[CANSubProtocol] Frame decode error:", error);
+            if (buffer.getLength() === before) {
+                buffer.reset();
+                break;
+            }
+            continue;
+        }
+        if (buffer.getLength() === before) break; // incomplete frame: wait for more data
+    }
     return decoded;
 }
 

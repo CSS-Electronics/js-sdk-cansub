@@ -24,4 +24,4 @@ npm install @csselectronics/can-plot
 
 ## Licence
 
-For use with CSS Electronics hardware only. See `LICENSE`.
+MIT. See `LICENSE`.

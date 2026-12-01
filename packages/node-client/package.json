@@ -1,0 +1,42 @@
+{
+  "name": "@csselectronics/node-client",
+  "version": "0.2.0",
+  "description": "Connect to a CANsub from Node.js: TLS, channel setup, WebSocket RX/TX and a clean close in one call.",
+  "keywords": [
+    "cansub",
+    "can-bus",
+    "can-fd",
+    "css-electronics",
+    "node",
+    "websocket"
+  ],
+  "type": "module",
+  "private": true,
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./src/index.ts"
+    },
+    "./*": {
+      "types": "./dist/*.d.ts",
+      "default": "./src/*"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "node ../../scripts/build-package.mjs ."
+  },
+  "dependencies": {
+    "@csselectronics/rest-client": "^0.2.0",
+    "@csselectronics/websocket-client": "^0.2.0",
+    "ws": "^8.21.3"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.3",
+    "@types/node": "^24.10.1",
+    "@types/ws": "^8.18.1"
+  },
+  "license": "MIT"
+}

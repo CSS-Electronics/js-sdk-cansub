@@ -44,4 +44,4 @@ The CANsub has a limited number of connection slots and TLS handshakes are expen
 
 ## Licence
 
-For use with CSS Electronics hardware only. See `LICENSE`.
+MIT. See `LICENSE`.

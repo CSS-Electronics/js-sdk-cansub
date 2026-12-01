@@ -1,6 +1,6 @@
 {
   "name": "@csselectronics/rest-client",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "REST API client for configuring CSS Electronics CANsub CAN/CAN FD interfaces.",
   "keywords": [
     "cansub",
@@ -31,5 +31,5 @@
   "devDependencies": {
     "typescript": "^5.8.3"
   },
-  "license": "SEE LICENSE IN LICENSE"
+  "license": "MIT"
 }

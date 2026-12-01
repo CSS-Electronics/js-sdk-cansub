@@ -54,4 +54,4 @@ The `?worker` import is Vite syntax; other bundlers have an equivalent way to lo
 
 ## Licence
 
-For use with CSS Electronics hardware only. See `LICENSE`.
+MIT. See `LICENSE`.

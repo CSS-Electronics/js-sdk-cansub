@@ -1,6 +1,6 @@
 {
   "name": "@csselectronics/can-plot",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Live time-series charts for CAN signal data from CANsub.",
   "keywords": [
     "cansub",
@@ -51,5 +51,5 @@
       "optional": true
     }
   },
-  "license": "SEE LICENSE IN LICENSE"
+  "license": "MIT"
 }

@@ -1,6 +1,6 @@
 {
   "name": "@csselectronics/can-types",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Shared CAN data types, J1939 helpers and formatters for CANsub apps.",
   "keywords": [
     "cansub",
@@ -29,11 +29,11 @@
     "build": "node ../../scripts/build-package.mjs ."
   },
   "dependencies": {
-    "@csselectronics/websocket-client": "^0.1.0",
+    "@csselectronics/websocket-client": "^0.2.0",
     "@preact/signals-core": "^1.12.1"
   },
   "devDependencies": {
     "typescript": "^5.8.3"
   },
-  "license": "SEE LICENSE IN LICENSE"
+  "license": "MIT"
 }
